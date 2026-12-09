@@ -1,44 +1,13 @@
+import { useQuery } from "@tanstack/react-query";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
 import Layout from "@/components/Layout";
-import { Lock, Server, Shield, Network, ExternalLink } from "lucide-react";
-
-const projects = [
-  {
-    icon: Shield,
-    title: "AD Certificate Services",
-    category: "PKI / CA",
-    desc: "Active Directory Certificate Services o'rnatish va Enterprise CA konfiguratsiyasi. Sertifikat shablonlarini yaratish va boshqarish.",
-    tags: ["AD CS", "Enterprise CA", "Certificate Templates"],
-    status: "Completed",
-  },
-  {
-    icon: Lock,
-    title: "SSL/TLS Sertifikat Deploy",
-    category: "Security",
-    desc: "IIS web server uchun SSL sertifikat so'rash, tasdiqlash va bog'lash. HTTPS binding sozlash va HTTP → HTTPS redirect.",
-    tags: ["SSL", "IIS Binding", "HTTPS", "TLS 1.3"],
-    status: "Completed",
-  },
-  {
-    icon: Server,
-    title: "IIS Web Server Konfiguratsiya",
-    category: "Infrastructure",
-    desc: "Windows Server 2022 da IIS web server o'rnatish, sayt yaratish, application pool sozlash va xavfsizlik siyosatlarini qo'llash.",
-    tags: ["IIS", "Windows Server", "App Pool"],
-    status: "Completed",
-  },
-  {
-    icon: Network,
-    title: "Domain va DNS Integratsiya",
-    category: "Networking",
-    desc: "jasurbek.local domeni uchun DNS zone yaratish, A record qo'shish va Active Directory bilan integratsiya qilish.",
-    tags: ["DNS", "Active Directory", "Domain"],
-    status: "Active",
-  },
-];
+import { DEFAULT_PROJECTS, PROJECT_ICONS, fetchProjects, type Project } from "@/lib/content";
 
 export default function Projects() {
   const heroRef = useScrollReveal();
+  const { data, isError } = useQuery({ queryKey: ["projects"], queryFn: fetchProjects });
+  // Baza ishlamasa yoki hali yuklanmagan bo'lsa, standart ro'yxat ko'rsatiladi
+  const projects = !data || isError ? DEFAULT_PROJECTS : data;
 
   return (
     <Layout>
@@ -58,7 +27,7 @@ export default function Projects() {
 
           <div className="grid md:grid-cols-2 gap-5">
             {projects.map((project, i) => (
-              <ProjectCard key={project.title} project={project} index={i} />
+              <ProjectCard key={project.id} project={project} index={i} />
             ))}
           </div>
         </div>
@@ -67,16 +36,17 @@ export default function Projects() {
   );
 }
 
-function ProjectCard({ project, index }: { project: typeof projects[0]; index: number }) {
+function ProjectCard({ project, index }: { project: Project; index: number }) {
   const ref = useScrollReveal();
+  const Icon = PROJECT_ICONS[project.icon] ?? PROJECT_ICONS.shield;
   return (
     <div
       ref={ref}
-      className={`reveal stagger-${index + 1} group rounded-xl border border-border/50 bg-card/50 p-6 hover:border-primary/30 hover:box-glow transition-all cyber-interactive`}
+      className={`reveal stagger-${(index % 4) + 1} group rounded-xl border border-border/50 bg-card/50 p-6 hover:border-primary/30 hover:box-glow transition-all cyber-interactive`}
     >
       <div className="flex items-start justify-between mb-4">
         <div className="h-10 w-10 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center">
-          <project.icon className="h-5 w-5 text-primary" />
+          <Icon className="h-5 w-5 text-primary" />
         </div>
         <span
           className={`text-xs font-mono px-2 py-1 rounded-md ${
@@ -93,7 +63,7 @@ function ProjectCard({ project, index }: { project: typeof projects[0]; index: n
       <h3 className="text-lg font-semibold mb-2 group-hover:text-primary transition-colors">
         {project.title}
       </h3>
-      <p className="text-sm text-muted-foreground mb-4 leading-relaxed">{project.desc}</p>
+      <p className="text-sm text-muted-foreground mb-4 leading-relaxed">{project.description}</p>
 
       <div className="flex flex-wrap gap-2">
         {project.tags.map((tag) => (

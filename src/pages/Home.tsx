@@ -2,9 +2,15 @@ import { Shield, Lock, Server, Network, ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
 import Layout from "@/components/Layout";
+import { useQuery } from "@tanstack/react-query";
+import { DEFAULT_SETTINGS, fetchSiteSettings } from "@/lib/content";
 
 function HeroSection() {
   const ref = useScrollReveal();
+  const { data, isError } = useQuery({ queryKey: ["site_settings"], queryFn: fetchSiteSettings });
+  const settings = !data || isError ? DEFAULT_SETTINGS : data;
+  const [firstWord, ...others] = settings.title.trim().split(/\s+/);
+  const rest = others.join(" ");
   return (
     <section className="relative overflow-hidden">
       {/* Ambient glow */}
@@ -18,13 +24,17 @@ function HeroSection() {
           </div>
 
           <h1 className="text-4xl md:text-6xl font-bold tracking-tight leading-[1.05] mb-6">
-            Jasurbek
-            <br />
-            <span className="text-primary text-glow">Norpulatov</span>
+            {firstWord}
+            {rest && (
+              <>
+                <br />
+                <span className="text-primary text-glow">{rest}</span>
+              </>
+            )}
           </h1>
 
           <p className="text-lg text-muted-foreground mb-8 max-w-lg leading-relaxed">
-            Cyber Security & Server Administration mutaxassisi. Windows Server 2022 muhitida xavfsiz infratuzilma loyihalash va boshqarish.
+            {settings.description}
           </p>
 
           <div className="flex flex-wrap gap-3">
