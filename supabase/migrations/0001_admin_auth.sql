@@ -110,8 +110,17 @@ select * from (values
 ) as v(title, category, description, tags, status, icon, sort_order)
 where not exists (select 1 from public.projects);
 
+-- 5) Data API ruxsatlari (loyihada "Grant API access automatically"
+--    o'chiq bo'lsa ham ishlashi uchun). Qaysi qator kimga ko'rinishini
+--    baribir yuqoridagi RLS qoidalari hal qiladi.
+grant usage on schema public to anon, authenticated;
+grant select on public.site_settings, public.projects to anon, authenticated;
+grant update (title, description, updated_at) on public.site_settings to authenticated;
+grant insert, update, delete on public.projects to authenticated;
+grant select on public.admins to authenticated;
+
 -- =====================================================================
--- 5) O'ZINGIZNI ADMIN QILISH
+-- 6) O'ZINGIZNI ADMIN QILISH
 --    Avval Dashboard -> Authentication -> Users -> "Add user" orqali
 --    email + kuchli parol bilan foydalanuvchi yarating, so'ng quyidagini
 --    o'z emailingiz bilan ishga tushiring:
